@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brand Archetype Quiz | Samsung Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <style>
+        :root {
+            --bg: #05070a;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --accent: #3b82f6; /* Samsung Blue */
+            --text: #ffffff;
+            --text-muted: #94a3b8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg);
+            background-image: radial-gradient(circle at top right, #1e293b, transparent);
+            color: var(--text);
+            font-family: 'Space Grotesk', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 800px;
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 3rem;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            text-align: center;
+            background: linear-gradient(to right, #fff, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .step-indicator {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 30px;
+        }
+
+        /* Estilo de Preguntas */
+        .question-card h2 {
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            padding: 18px 25px;
+            border-radius: 12px;
+            color: white;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .option-btn:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        /* Resultados y Modo Presentación */
+        .result-screen { display: none; text-align: center; }
+
+        .archetype-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            background: var(--accent);
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+        }
+
+        .presentation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+            text-align: left;
+        }
+
+        .argument-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            padding: 20px;
+            border-radius: 16px;
+        }
+
+        .argument-card h3 {
+            font-family: 'Bebas Neue', sans-serif;
+            color: var(--accent);
+            margin-bottom: 10px;
+            font-size: 1.4rem;
+        }
+
+        .argument-card p {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: var(--text-muted);
+        }
+
+        #qrcode {
+            background: white;
+            padding: 10px;
+            display: inline-block;
+            margin-top: 30px;
+            border-radius: 8px;
+        }
+
+        .btn-restart {
+            margin-top: 30px;
+            background: transparent;
+            border: 1px solid var(--text-muted);
+            color: white;
+            padding: 10px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* Animaciones */
+        .fade-in { animation: fadeIn 0.5s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="container" id="quiz-container">
+    <div id="setup-screen">
+        <h1>Archetype Discovery</h1>
+        <p class="step-indicator">Socialización: Samsung & Entorno Competitivo</p>
+        <div class="options-grid">
+            <button class="option-btn" onclick="startQuiz()" style="text-align: center;">Iniciar Diagnóstico de Marca</button>
+        </div>
+    </div>
+
+    <div id="question-screen" style="display: none;">
+        <div class="step-indicator" id="progress">Pregunta 1 de 5</div>
+        <div class="question-card fade-in">
+            <h2 id="question-text">¿Cuál es la prioridad máxima de la marca en el mercado?</h2>
+            <div class="options-grid" id="options-container">
+                </div>
+        </div>
+    </div>
+
+    <div id="result-screen" class="result-screen">
+        <div class="archetype-badge">Resultado del Análisis</div>
+        <h1 id="result-title">El Gobernante</h1>
+        <p id="result-desc">Tu marca define los estándares de calidad en su industria.</p>
+
+        <div class="presentation-grid">
+            <div class="argument-card">
+                <h3>Propósito y Esencia</h3>
+                <p id="arg-purpose">Dedicar talento y tecnología a crear productos superiores que mejoren lo cotidiano.</p>
+            </div>
+            <div class="argument-card">
+                <h3>Comunicación</h3>
+                <p id="arg-comm">Voz cercana, confiable e innovadora pero pragmática. Inclusiva y auténtica.</p>
+            </div>
+            <div class="argument-card">
+                <h3>Entorno Competitivo</h3>
+                <p id="arg-comp">Liderazgo frente a marcas como Apple (Mago) o Google (Sabio) mediante excelencia operativa.</p>
+            </div>
+        </div>
+
+        <div id="qrcode"></div>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 10px;">Escanea para compartir el diagnóstico</p>
+        
+        <br>
+        <button class="btn-restart" onclick="location.reload()">Reiniciar Test</button>
+    </div>
+</div>
+
+<script>
+    const preguntas = [
+        {
+            q: "Si tu marca fuera una persona en una organización, ¿cuál sería su rol?",
+            options: [
+                { t: "El CEO que lidera y establece el orden", a: "gobernante" },
+                { t: "El Director Creativo que rompe esquemas", a: "creador" },
+                { t: "El mediador que une a todo el equipo", a: "companero" },
+                { t: "El estratega que siempre tiene la respuesta técnica", a: "sabio" }
+            ]
+        },
+        {
+            q: "¿Qué impacto busca generar la marca en la vida del consumidor?",
+            options: [
+                { t: "Ofrecer seguridad, estabilidad y excelencia", a: "gobernante" },
+                { t: "Inspirar a crear algo nuevo y único", a: "creador" },
+                { t: "Hacerlo sentir parte de una comunidad honesta", a: "companero" },
+                { t: "Ayudarlo a entender el mundo con datos", a: "sabio" }
+            ]
+        },
+        {
+            q: "¿A qué le teme más la marca en el entorno competitivo?",
+            options: [
+                { t: "Al caos o a perder el liderazgo del mercado", a: "gobernante" },
+                { t: "A ser mediocre o una copia de los demás", a: "creador" },
+                { t: "A ser percibida como elitista o arrogante", a: "companero" },
+                { t: "A la ignorancia o a ser engañada", a: "sabio" }
+            ]
+        },
+        {
+            q: "¿Cómo es el tono de voz en las campañas publicitarias?",
+            options: [
+                { t: "Autoritario, seguro y sofisticado", a: "gobernante" },
+                { t: "Inspirador, visual y artístico", a: "creador" },
+                { t: "Cercano, amable y realista", a: "companero" },
+                { t: "Informativo, analítico y experto", a: "sabio" }
+            ]
+        },
+        {
+            q: "¿Cuál es el 'Superpoder' de la marca?",
+            options: [
+                { t: "Establecer las reglas y estándares de calidad", a: "gobernante" },
+                { t: "Imaginar y construir lo que no existe", a: "creador" },
+                { t: "Generar confianza inmediata y realismo", a: "companero" },
+                { t: "Poseer la verdad a través del conocimiento", a: "sabio" }
+            ]
+        }
+    ];
+
+    const resultados = {
+        gobernante: {
+            titulo: "El Gobernante (Dominante)",
+            desc: "Como Samsung, buscas el poder y la excelencia, definiendo los estándares de calidad.",
+            purpose: "Innovación con propósito: dedicar talento a crear productos superiores que mejoren lo cotidiano.",
+            comm: "Personalidad cercana y confiable. Una voz innovadora pero pragmática que conecta con autenticidad.",
+            comp: "Posicionamiento de líder (1° o 2° lugar mundial) frente a Apple (Mago) y Xiaomi (Explorador)."
+        },
+        creador: {
+            titulo: "El Creador",
+            desc: "Tu marca vive para materializar visiones que otros no pueden ver.",
+            purpose: "Fomentar la autoexpresión y convertir las ideas en realidades tangibles y artísticas.",
+            comm: "Voz inspiradora, detallista y altamente visual. Enfocada en la originalidad.",
+            comp: "Se diferencia mediante el diseño disruptivo frente a marcas puramente funcionales."
+        },
+        // Se pueden añadir más aquí...
+    };
+
+    let currentStep = 0;
+    let scores = { gobernante: 0, creador: 0, companero: 0, sabio: 0 };
+
+    function startQuiz() {
+        document.getElementById('setup-screen').style.display = 'none';
+        document.getElementById('question-screen').style.display = 'block';
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const q = preguntas[currentStep];
+        document.getElementById('progress').innerText = `Pregunta ${currentStep + 1} de ${preguntas.length}`;
+        document.getElementById('question-text').innerText = q.q;
+        
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        
+        q.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn fade-in';
+            btn.innerText = opt.t;
+            btn.onclick = () => next(opt.a);
+            container.appendChild(btn);
+        });
+    }
+
+    function next(arch) {
+        scores[arch]++;
+        currentStep++;
+        if (currentStep < preguntas.length) {
+            showQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById('question-screen').style.display = 'none';
+        const resultScreen = document.getElementById('result-screen');
+        resultScreen.style.display = 'block';
+        resultScreen.classList.add('fade-in');
+
+        // Lógica de ganador (El que tenga más puntos)
+        const winner = Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
+        const data = resultados[winner] || resultados.gobernante; // Default a gobernante por Samsung
+
+        document.getElementById('result-title').innerText = data.titulo;
+        document.getElementById('result-desc').innerText = data.desc;
+        document.getElementById('arg-purpose').innerText = data.purpose;
+        document.getElementById('arg-comm').innerText = data.comm;
+        document.getElementById('arg-comp').innerText = data.comp;
+
+        // Generar QR de la URL actual
+        new QRCode(document.getElementById("qrcode"), {
+            text: window.location.href,
+            width: 128,
+            height: 128,
+            colorDark : "#000000",
+            colorLight : "#ffffff"
+        });
+    }
+</script>
+
+</body>
+</html>
